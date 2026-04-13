@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Audio Database GUI - Express Version</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            margin: 20px;
+            background: #fafafa;
+        }
+
+        h1 {
+            color: #2980b9;
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            flex: 1;
+            min-width: 400px;
+        }
+
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .input-group label {
+            font-weight: bold;
+            color: #7f8c8d;
+            width: 45%;
+        }
+
+        .input-group input {
+            width: 50%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #2980b9;
+            color: white;
+            border: none;
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            width: 100%;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #1f6391;
+        }
+
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            height: 300px;
+            overflow-y: auto;
+        }
+
+        .audio-player {
+            width: 100%;
+            margin-top: 5px;
+            height: 35px;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-left: 4px solid #2980b9;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            color: #333;
+        }
+
+        /* Style dành riêng cho file Target */
+        .target-card {
+            background: #fff9e6;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .target-badge {
+            color: #e74c3c;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        /* Style cho bảng danh sách tham khảo */
+        .reference-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+
+        .reference-table th,
+        .reference-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .reference-table th {
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .reference-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .reference-table h3 {
+            margin-bottom: 10px;
+            font-size: 16px;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🎵 Hệ Quản Trị CSDL Âm Thanh (Express.js)</h1>
+    <div class="container">
+        <div class="panel">
+            <h2>Bảng Điều Khiển</h2>
+            <div class="input-group"><label>Thuộc tính:</label><input type="text" id="p_name" value="category"></div>
+            <div class="input-group"><label>Giá trị:</label><input type="text" id="p_val" value="human_voice"></div>
+            <hr>
+            <div class="input-group"><label>Audio Target ID (Tìm KNN):</label><input type="text" id="target_id"
+                    value="VOX3"></div>
+            <div class="input-group"><label>Số lượng K:</label><input type="number" id="k" value="2"></div>
+            <hr>
+            <button onclick="query('FindSoundByProperty')">1. Tìm theo Thuộc tính (Metadata)</button>
+            <button onclick="query('FindSimilarSounds')">2. Tìm Âm thanh Tương đồng (Tính MFCC)</button>
+
+            <div class="reference-table">
+                <h3>📋 Danh sách ID có sẵn để Test</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tên Âm Thanh</th>
+                            <th>Category</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>MUSC1</b></td>
+                            <td>Bugle Awake Morning Call</td>
+                            <td>music</td>
+                        </tr>
+                        <tr>
+                            <td><b>MUSC2</b></td>
+                            <td>White Christmas Music Box</td>
+                            <td>music</td>
+                        </tr>
+                        <tr>
+                            <td><b>PERC1</b></td>
+                            <td>Battery Joke</td>
+                            <td>percussion</td>
+                        </tr>
+                        <tr>
+                            <td><b>PERC2</b></td>
+                            <td>Drum Roll</td>
+                            <td>percussion</td>
+                        </tr>
+                        <tr>
+                            <td><b>ROBT1</b></td>
+                            <td>Robot Msg (FR)</td>
+                            <td>robot_voice</td>
+                        </tr>
+                        <tr>
+                            <td><b>ROBT2</b></td>
+                            <td>Robot Msg (EN)</td>
+                            <td>robot_voice</td>
+                        </tr>
+                        <tr>
+                            <td><b>STRM1</b></td>
+                            <td>Rain and Storm</td>
+                            <td>nature</td>
+                        </tr>
+                        <tr>
+                            <td><b>STRM2</b></td>
+                            <td>Storm and Rain 3</td>
+                            <td>nature</td>
+                        </tr>
+                        <tr>
+                            <td><b>VOX1</b></td>
+                            <td>Delirious Laughter 3</td>
+                            <td>human_voice</td>
+                        </tr>
+                        <tr>
+                            <td><b>VOX2</b></td>
+                            <td>Delirious Laughter 13</td>
+                            <td>human_voice</td>
+                        </tr>
+                        <tr>
+                            <td><b>VOX3</b></td>
+                            <td>Laughing Boy</td>
+                            <td>human_voice</td>
+                        </tr>
+                        <tr>
+                            <td><b>VOX4</b></td>
+                            <td>Laughter</td>
+                            <td>human_voice</td>
+                        </tr>
+                        <tr>
+                            <td><b>VOX5</b></td>
+                            <td>Santa Claus Oh Oh Oh</td>
+                            <td>human_voice</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <div class="panel">
+            <h2>Kết Quả (Nghe trực tiếp)</h2>
+            <div id="visual-result" style="margin-bottom: 10px;"><i>Nhấn nút bên trái để xem kết quả...</i></div>
+            <h2>Dữ liệu JSON Raw</h2>
+            <pre id="json-result"></pre>
+        </div>
+    </div>
+
+    <script>
+        function query(type) {
+            const p_name = document.getElementById('p_name').value;
+            const p_val = document.getElementById('p_val').value;
+            const target_id = document.getElementById('target_id').value;
+            const k = document.getElementById('k').value;
+
+            fetch(`/api/query?type=${type}&p_name=${p_name}&p_val=${p_val}&target_id=${target_id}&k=${k}`)
+                .then(res => res.json())
+                .then(data => {
+                    // Render JSON
+                    document.getElementById('json-result').innerText = JSON.stringify(data.result, null, 2);
+
+                    // Render Audio Player
+                    let html = '';
+                    if (data.result.error) {
+                        html = `<p style="color:red">${data.result.error}</p>`;
+                    } else {
+                        data.result.forEach(item => {
+                            let sound = item.DataGốc ? item.DataGốc : item;
+                            let extraInfo = item.ĐộLệchChênhLệch ? ` - Độ lệch: <b>${item.ĐộLệchChênhLệch}</b>` : '';
+
+                            // Phân biệt UI cho file Target và file Kết quả
+                            let cardClass = item.IsTarget ? "result-card target-card" : "result-card";
+                            let badge = item.IsTarget ? `<span class="target-badge">[MỤC TIÊU]</span>` : '';
+
+                            html += `
+                            <div class="${cardClass}">
+                                ${badge}<b>[${sound.id}] ${sound.name}</b> ${extraInfo} <br>
+                                <small>File: ${sound.fileUrl}</small>
+                                <audio class="audio-player" controls>
+                                    <source src="${sound.fileUrl}" type="audio/wav">
+                                    Trình duyệt không hỗ trợ Audio.
+                                </audio>
+                            </div>`;
+                        });
+                    }
+                    document.getElementById('visual-result').innerHTML = html || '<i>Không có kết quả</i>';
+                })
+                .catch(err => {
+                    document.getElementById('visual-result').innerHTML = `<i style="color:red">Lỗi kết nối tới Server: ${err.message}</i>`;
+                });
+        }
+    </script>
+</body>
+
+</html>
